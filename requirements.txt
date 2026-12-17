@@ -1,0 +1,8 @@
+# Runtime dependencies (keep in sync with pyproject.toml)
+ncclient>=0.6.15
+lxml>=4.9
+requests>=2.28
+PyYAML>=6.0
+python-dotenv>=1.0
+rich>=13.0
+typer>=0.9
