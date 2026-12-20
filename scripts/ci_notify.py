@@ -30,12 +30,12 @@ TIMEOUT_SECONDS = 10
 
 # Unicode escapes keep this file ASCII-only.
 ICONS = {
-    "SUCCESS": "✅",
-    "UNSTABLE": "⚠️",
-    "FAILURE": "❌",
-    "ABORTED": "⛔",
+    "SUCCESS": "\u2705",
+    "UNSTABLE": "\u26a0\ufe0f",
+    "FAILURE": "\u274c",
+    "ABORTED": "\u26d4",
 }
-DEFAULT_ICON = "ℹ️"
+DEFAULT_ICON = "\u2139\ufe0f"
 
 
 def build_message(status: str, environ: Mapping[str, str]) -> str:
