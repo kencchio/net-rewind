@@ -39,3 +39,10 @@ class ChangeRejectedError(NetRewindError):
 
 class RollbackError(NetRewindError):
     """Restoring the original configuration failed - manual action needed."""
+
+
+# --- Webex errors ------------------------------------------------------------
+
+
+class WebexError(NetRewindError):
+    """The Webex Teams REST API returned an error or could not be reached."""
