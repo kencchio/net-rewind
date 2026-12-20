@@ -15,3 +15,10 @@ class ConfigError(NetRewindError):
 
 class ChangeFileError(NetRewindError):
     """The YAML change file is missing, malformed or fails validation."""
+
+
+# --- Webex errors ------------------------------------------------------------
+
+
+class WebexError(NetRewindError):
+    """The Webex Teams REST API returned an error or could not be reached."""
