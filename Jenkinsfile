@@ -1,8 +1,11 @@
-// NetRewind CI pipeline (US-02).
+// NetRewind CI pipeline (US-02, extended in US-09).
 //
 // Lints and tests every branch and pull request inside a python:3.8 container
 // (the same Python as the DEVASC VM), then posts the result to the
 // "NetRewind - Change Incidents" Webex room.
+//
+// Stages: Install -> Lint -> Unit Tests -> Integration Tests (coverage gate)
+//         -> Mock Smoke Run (the CLI runs the three demo change files)
 //
 // CI only ever uses the mock device.  No router credentials are configured here,
 // and none must be added: the DevNet sandbox is for people, not for Jenkins.
@@ -49,15 +52,49 @@ pipeline {
             }
         }
 
-        stage('Test') {
+        stage('Unit Tests') {
             steps {
                 sh '''
                     mkdir -p reports
-                    .venv/bin/python -m pytest \
-                        --junitxml=reports/junit.xml \
-                        --cov=netrewind \
+                    .venv/bin/python -m pytest -m "not integration" \
+                        --junitxml=reports/unit.xml \
+                        --cov=netrewind --cov-report=
+                '''
+            }
+        }
+
+        stage('Integration Tests') {
+            // Full backup -> change -> rollback flow against the mock IOS XE device.
+            // Coverage is combined with the unit run and must stay >= 85 %.
+            steps {
+                sh '''
+                    .venv/bin/python -m pytest -m integration \
+                        --junitxml=reports/integration.xml \
+                        --cov=netrewind --cov-append \
                         --cov-report=term-missing \
-                        --cov-report=xml:reports/coverage.xml
+                        --cov-report=xml:reports/coverage.xml \
+                        --cov-fail-under=85
+                '''
+            }
+        }
+
+        stage('Mock Smoke Run') {
+            // Run the real CLI with the demo change files. Exit code 2 means
+            // "rolled back", which is the expected result for the failure demos.
+            steps {
+                sh '''
+                    export NETREWIND_LOG_DIR=reports/smoke-logs
+                    export NETREWIND_BACKUP_DIR=reports/smoke-backups
+                    .venv/bin/netrewind --mock plan changes/demo_success.yaml
+                    .venv/bin/netrewind --mock apply changes/demo_success.yaml --yes --no-notify
+                    set +e
+                    .venv/bin/netrewind --mock apply changes/demo_fail_device_reject.yaml --yes --no-notify
+                    rc1=$?
+                    .venv/bin/netrewind --mock apply changes/demo_fail_verification.yaml --yes --no-notify
+                    rc2=$?
+                    set -e
+                    echo "device-reject exit=$rc1, verification-fail exit=$rc2 (expected 2 and 2)"
+                    test "$rc1" -eq 2 && test "$rc2" -eq 2
                 '''
             }
         }
@@ -65,7 +102,7 @@ pipeline {
 
     post {
         always {
-            junit allowEmptyResults: true, testResults: 'reports/junit.xml'
+            junit allowEmptyResults: true, testResults: 'reports/*.xml'
             archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
         }
         // ci_notify.py uses only the standard library and never fails the build.
