@@ -44,8 +44,8 @@ netrewind notify-test    # a test message appears in the room
 
 ## 5. Configure Jenkins
 
-Add the same two values as **Secret text** credentials with IDs `webex-bot-token` and
-`webex-room-id` (see [JENKINS_SETUP.md](JENKINS_SETUP.md)).
+Add the same two values as **Secret text** credentials with IDs `netrewind-webex-token` and
+`netrewind-webex-room-id` (see [JENKINS_SETUP.md](JENKINS_SETUP.md)).
 
 ## Security notes
 
