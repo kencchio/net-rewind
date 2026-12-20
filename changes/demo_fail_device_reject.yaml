@@ -1,0 +1,27 @@
+# Failure demo 1 - the DEVICE rejects change 3.
+#
+# The file passes NetRewind's own validation, but the static route's next hop
+# (10.81.2.1) is the address of Loopback8102, which change 1 has just created on
+# the router.  IOS XE refuses a route whose next hop is itself
+# ("%Invalid next hop address (it's this router)"), so changes 1 and 2, which
+# were already applied, are rolled back automatically.
+# Works on any IOS XE router because it only depends on change 1.
+change_request:
+  id: CR-1002
+  title: Add loopback, banner and route (next hop is a typo)
+  requested_by: Christian
+
+changes:
+  - type: loopback
+    number: 8102
+    ip: 10.81.2.1
+    mask: 255.255.255.255
+    description: NetRewind demo (CR-1002)
+
+  - type: banner_motd
+    text: "CR-1002 maintenance in progress - NetRewind"
+
+  - type: static_route
+    prefix: 10.81.200.0
+    mask: 255.255.255.0
+    next_hop: 10.81.2.1
