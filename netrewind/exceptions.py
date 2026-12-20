@@ -15,3 +15,27 @@ class ConfigError(NetRewindError):
 
 class ChangeFileError(NetRewindError):
     """The YAML change file is missing, malformed or fails validation."""
+
+
+# --- NETCONF / device errors -------------------------------------------------
+
+
+class DeviceConnectionError(NetRewindError):
+    """Could not open (or keep) a NETCONF session with the device."""
+
+
+class DeviceLockError(NetRewindError):
+    """The running datastore is locked by another session."""
+
+
+class ChangeRejectedError(NetRewindError):
+    """The device answered an <edit-config> with an <rpc-error>."""
+
+    def __init__(self, message, error_tag=None, error_path=None):
+        super().__init__(message)
+        self.error_tag = error_tag
+        self.error_path = error_path
+
+
+class RollbackError(NetRewindError):
+    """Restoring the original configuration failed - manual action needed."""
