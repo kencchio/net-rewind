@@ -1,0 +1,33 @@
+# Happy path: all three changes are valid, so they are applied, verified and kept.
+#
+# Works on any IOS XE router, including the shared DevNet Catalyst 8000V
+# Always-On sandbox: the loopback number and 10.81.x.x addresses are unusual on
+# purpose (so they don't clash with other sandbox users), and the route points
+# at Null0, which IOS XE always installs whatever the router's own addresses are.
+# If another team already uses Loopback8101 or 10.81.x.x, change them here and in
+# the verify section.
+change_request:
+  id: CR-1001
+  title: Branch onboarding - loopback, banner and static route
+  requested_by: Ken
+
+changes:
+  - type: loopback
+    number: 8101
+    ip: 10.81.1.1
+    mask: 255.255.255.255
+    description: NetRewind demo (CR-1001)
+
+  - type: banner_motd
+    text: "Authorized access only - changes tracked by NetRewind under CR-1001"
+
+  - type: static_route
+    prefix: 10.81.100.0
+    mask: 255.255.255.0
+    next_hop: Null0
+
+verify:
+  - type: interface_up
+    interface: Loopback8101
+  - type: route_installed
+    prefix: 10.81.100.0/24

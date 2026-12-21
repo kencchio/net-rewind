@@ -1,0 +1,30 @@
+# Failure demo 2 - the device ACCEPTS every change, but the post-change
+# health check fails.  The static route's next hop (172.16.99.1) is not in any
+# connected subnet, so IOS XE stores the route in the running-config but never
+# installs it in the routing table.  The route_installed check catches this
+# and NetRewind rolls all three changes back.
+change_request:
+  id: CR-1003
+  title: Add loopback, banner and route to an unreachable next hop
+  requested_by: Miko
+
+changes:
+  - type: loopback
+    number: 8103
+    ip: 10.81.3.1
+    mask: 255.255.255.255
+    description: NetRewind demo (CR-1003)
+
+  - type: banner_motd
+    text: "CR-1003 maintenance in progress - NetRewind"
+
+  - type: static_route
+    prefix: 10.81.250.0
+    mask: 255.255.255.0
+    next_hop: 172.16.99.1
+
+verify:
+  - type: interface_up
+    interface: Loopback8103
+  - type: route_installed
+    prefix: 10.81.250.0/24
