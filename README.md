@@ -169,7 +169,3 @@ on every push and posts the result to Webex.
 * IPv4 only; three change types (loopback, MOTD banner, static route); one device per run.
 * Credentials are read from a local `.env` file - suitable for a lab, not a production secrets vault.
 * SSH host-key checking is off by default for the lab (`NETCONF_HOSTKEY_VERIFY`).
-
-## License
-
-MIT - see [LICENSE](LICENSE).

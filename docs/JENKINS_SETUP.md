@@ -107,8 +107,17 @@ The ngrok address changes every time ngrok restarts, so update the webhook when 
 ## 6. Check that it works
 
 1. Open the job, choose **Scan Multibranch Pipeline Now**, then open the `dev` branch job.
-2. A green build shows the stages **Install -> Lint -> Test**.  The **Tests** tab lists every test,
-   and `reports/coverage.xml` is saved as a build artifact.
+2. A green build shows the stages **Install -> Lint -> Unit Tests -> Integration Tests ->
+   Mock Smoke Run**.  The **Tests** tab lists every unit and integration test, and
+   `reports/coverage.xml` is saved as a build artifact.
+
+   | Stage | What it does | Fails the build when |
+   |-------|--------------|----------------------|
+   | Install | Creates `.venv` and installs the package with its dev requirements | A dependency cannot be installed |
+   | Lint | `flake8 netrewind tests scripts` | Style or syntax errors |
+   | Unit Tests | `pytest -m "not integration"` | Any unit test fails |
+   | Integration Tests | `pytest -m integration`, coverage combined with the unit run | A test fails or coverage is below 85 % |
+   | Mock Smoke Run | Runs `netrewind --mock apply` on the three demo files | The success demo does not exit 0, or a failure demo does not exit 2 (rolled back) |
 3. The Webex room shows a message that begins **NetRewind CI: SUCCESS**.
 4. For the report and the video, record a red build too: break one assertion on a throw-away
    branch, push it, watch the build fail and the Webex message say **FAILURE**, then revert.

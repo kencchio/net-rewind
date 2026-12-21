@@ -48,3 +48,29 @@ def test_hostkey_verify_flag_parsing():
     settings = load_settings(env_file=None,
                              environ=dict(DEVICE_ENV, NETCONF_HOSTKEY_VERIFY="TRUE"))
     assert settings.device.hostkey_verify is True
+
+
+@pytest.mark.parametrize("raw, expected", [(" true", True), ("on", True),
+                                           ("Off", False), ("0", False), ("", False)])
+def test_hostkey_verify_accepts_padded_and_mixed_case_values(raw, expected):
+    settings = load_settings(env_file=None,
+                             environ=dict(DEVICE_ENV, NETCONF_HOSTKEY_VERIFY=raw))
+    assert settings.device.hostkey_verify is expected
+
+
+@pytest.mark.parametrize("raw", ["treu", "y", "enabled"])
+def test_hostkey_verify_typo_is_rejected(raw):
+    with pytest.raises(ConfigError, match="NETCONF_HOSTKEY_VERIFY"):
+        load_settings(env_file=None, environ=dict(DEVICE_ENV, NETCONF_HOSTKEY_VERIFY=raw))
+
+
+@pytest.mark.parametrize("raw", ["0", "65536", "99999", "-5"])
+def test_port_out_of_range_is_rejected(raw):
+    with pytest.raises(ConfigError, match="between 1 and 65535"):
+        load_settings(env_file=None, environ=dict(DEVICE_ENV, NETCONF_PORT=raw))
+
+
+def test_webex_token_is_not_shown_in_repr():
+    settings = load_settings(env_file=None,
+                             environ=dict(DEVICE_ENV, WEBEX_BOT_TOKEN="tok-secret"))
+    assert "tok-secret" not in repr(settings.webex)

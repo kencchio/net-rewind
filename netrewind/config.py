@@ -15,6 +15,7 @@ from dotenv import dotenv_values
 from netrewind.exceptions import ConfigError
 
 TRUE_VALUES = {"1", "true", "yes", "on"}
+FALSE_VALUES = {"0", "false", "no", "off"}
 
 
 @dataclass
@@ -60,6 +61,23 @@ def _to_int(name: str, raw: str) -> int:
         raise ConfigError("{} must be a whole number, got {!r}".format(name, raw))
 
 
+def _to_port(name: str, raw: str) -> int:
+    port = _to_int(name, raw)
+    if not 1 <= port <= 65535:
+        raise ConfigError("{} must be between 1 and 65535, got {}".format(name, port))
+    return port
+
+
+def _to_bool(name: str, raw: str) -> bool:
+    # A typo in a security setting must fail loudly, not silently turn it off.
+    value = raw.strip().lower()
+    if value in TRUE_VALUES:
+        return True
+    if value in FALSE_VALUES:
+        return False
+    raise ConfigError("{} must be true or false, got {!r}".format(name, raw))
+
+
 def load_settings(env_file: Optional[str] = ".env",
                   environ: Optional[Mapping[str, str]] = None,
                   require_device: bool = True) -> Settings:
@@ -83,8 +101,9 @@ def load_settings(env_file: Optional[str] = ".env",
             host=host,
             username=username,
             password=password,
-            port=_to_int("NETCONF_PORT", env.get("NETCONF_PORT", "830")),
-            hostkey_verify=env.get("NETCONF_HOSTKEY_VERIFY", "false").lower() in TRUE_VALUES,
+            port=_to_port("NETCONF_PORT", env.get("NETCONF_PORT", "830")),
+            hostkey_verify=_to_bool("NETCONF_HOSTKEY_VERIFY",
+                                    env.get("NETCONF_HOSTKEY_VERIFY") or "false"),
             timeout=_to_int("NETCONF_TIMEOUT", env.get("NETCONF_TIMEOUT", "30")),
         )
     elif require_device:
