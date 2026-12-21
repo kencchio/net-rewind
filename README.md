@@ -146,7 +146,7 @@ verify:                        # optional post-change health checks
 
 ```bash
 flake8 netrewind tests scripts
-pytest --cov=netrewind          # 122 tests, ~95 % coverage, no router needed
+pytest --cov=netrewind          # 146 tests, ~95 % coverage, no router needed
 ```
 
 Tests run against `netrewind/mock_device.py`, an in-memory IOS XE fake that speaks the
