@@ -8,7 +8,7 @@ guide's checklist order, so the files sort in the order the report uses them.
 |---|---|
 | Jenkins: a red build and a green build | 01 to 04 (red), 06 and 08 (green), 09 to 13 (dev) |
 | Webex: build messages | 05, 07, 10 (to add) |
-| Webex: success and rollback incident from the tool | 30, 31 (to add) |
+| Webex: success and rollback incident from the tool | 30, 31, 31b (terminal and router: 32 to 34) |
 | A PR conversation with a review and an approval, one per person | 14 (Christian), 15 (Ken), 16 (Miko), 17 (release) |
 | The merge conflict | 18, 18b (resolved result), 29 (banner, to add) |
 | Insights: Network and Contributors | 19, 20 |
@@ -69,6 +69,17 @@ guide's checklist order, so the files sort in the order the report uses them.
 | [21b-meeting-notes-table.png](21b-meeting-notes-table.png) | Meeting notes: the per-member table |
 | [22-release-v1.png](22-release-v1.png) | Release v1.0.0 |
 
+### Sandbox rehearsal, 2026-12-22 (DevNet Catalyst 8000V Always-On)
+
+| File | Shows |
+|---|---|
+| [30-app-success.png](30-app-success.png) | Webex: CR-1001 applied successfully, both health checks passed |
+| [31-app-rollback.png](31-app-rollback.png) | Webex: CR-1002 incident. The router rejected change 3; all changes rolled back and verified |
+| [31b-app-rollback-health-check.png](31b-app-rollback-health-check.png) | Webex: CR-1003 incident. The route was not installed, so the health check failed; rolled back and verified. The backup checksum matches the one in 31 (`1998654a871d`), so the CR-1002 rollback left the configuration unchanged |
+| [32-terminal-device-reject.png](32-terminal-device-reject.png) | Terminal: the CR-1002 run, outcome ROLLED_BACK |
+| [33-terminal-health-check.png](33-terminal-health-check.png) | Terminal: the CR-1003 run, outcome ROLLED_BACK |
+| [34-router-before-after-cleanup.png](34-router-before-after-cleanup.png) | Router: clean, then Loopback8101, the banner and the Null0 route present, then clean again |
+
 ## Still to add
 
 | File | Who | What |
@@ -78,4 +89,3 @@ guide's checklist order, so the files sort in the order the report uses them.
 | `10-dev-webex.png` | Ken | Webex message for `dev` build #4 |
 | `23` to `28` `board-sprintN-start/end.png` | Ken | Project board at the start and end of each sprint |
 | `29-conflict-banner.png` | Ken | GitHub's conflict banner on #13, if he kept one |
-| `30-app-success.png`, `31-app-rollback.png` | Miko | The success message and the rollback incident from NetRewind, from the sandbox rehearsal |
